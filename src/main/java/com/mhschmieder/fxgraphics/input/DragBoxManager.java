@@ -61,8 +61,32 @@ import javafx.scene.shape.StrokeType;
 public class DragBoxManager {
 
     /**
-     * Flag to keep track of whether we need to pre-process for drag
-     * operations.
+     * Drag Box Stroke Width, currently not settable by downstream clients.
+     */
+    public static final double DRAG_BOX_STROKE_WIDTH = 1.5d;
+
+    /**
+     * Cache the dash pattern to use for highlighting.
+     */
+    public static final List< Double > HIGHLIGHT_DASH_PATTERN
+            = HighlightUtilities.getHighlightDashPattern( 1.25d );
+
+    /**
+     * Make a static array of primitive type double, from the dash pattern.
+     */
+    public static final double[] HIGHLIGHT_DASH_PATTERN_ARRAY;
+    static {
+        HIGHLIGHT_DASH_PATTERN_ARRAY
+                = new double[ HIGHLIGHT_DASH_PATTERN.size() ];
+        int dashIndex = 0;
+        for ( final Double dash : HIGHLIGHT_DASH_PATTERN_ARRAY ) {
+            HIGHLIGHT_DASH_PATTERN_ARRAY[ dashIndex ] = dash.doubleValue();
+            dashIndex++;
+        }
+    }
+
+    /**
+     * Flag to keep track of whether we need to pre-process for drag operations.
      */
     public boolean dragPreprocess;
 
@@ -77,67 +101,118 @@ public class DragBoxManager {
     public Point2D dragBoxOriginPixels;
 
     /**
-     * Current Bounds (pixels) of the Drag Box, for efficient containment
-     * tests.
+     * Current Bounds (pixels) of the Drag Box, for efficient containment tests.
      */
     public Bounds dragBoxPixels;
-    /**
-     * Visual representation of the Drag Box.
-     */
-    public Shape dragBoxShape;
-    /**
-     * Associated Group container for the Drag Box shape.
-     */
-    public Group dragBoxGroup;
+
     /**
      * Current Drag Shape type to use for representing the Drag Box.
      */
     private DragShape dragShape;
 
+    /**
+     * Visual representation of the Drag Box.
+     */
+    public Shape dragBoxShape;
+
+    /**
+     * Associated Group container for the Drag Box shape.
+     */
+    public Group dragBoxGroup;
+
     public DragBoxManager() {
-        dragPreprocess = true;
-        dragBoxActive = false;
-
-        dragBoxOriginPixels = new Point2D( 0.0d, 0.0d );
-        dragBoxPixels = new BoundingBox( 0.0d, 0.0d, 0.0d, 0.0d );
-
-        dragShape = DragShape.RECTANGLE;
-
+        // Make the Drag Box Group container once only, to avoid edge cases.
         dragBoxGroup = new Group();
-        dragBoxGroup.setVisible( false );
+
+        // Reset the Drag Box to an uninitiated state.
+        resetDragBox();
     }
 
     /**
-     * Change the drag shape type and rebuild the graphics.
+     * Returns the drag shape to use for the Drag Box.
      *
-     * @param shape          target DragShape
-     * @param mouseToolColor color for the outline/fill
+     * @return the Drag Shape to use for the Drag Box
      */
-    public void setDragShape( final DragShape shape,
-                              final Color mouseToolColor ) {
+    public final DragShape getDragShape() {
+        return dragShape;
+    }
+
+    /**
+     * Changes the drag shape to use for the Drag Box.
+     *
+     * @param shape the Drag Shape to use for the Drag Box
+     */
+    public final void setDragShape( final DragShape shape ) {
         dragShape = shape;
-        makeDragBoxGraphics( mouseToolColor );
     }
 
     /**
-     * Create or recreate the visual shape at the drag origin.
+     * Initializes the Drag Box based on a click point, Drag Shape and Color.
+     * <p>
+     * NOTE: This version requires that the Drag Box Shape has already been set,
+     *  which means we can use its basic shape and color; just update location.
+     * <p>
+     * TODO: Switch to JavaFX gesture-based Drag Boxes from this old AWT way?
      *
-     * @param mouseToolColor outline and fill color
+     * @param clickPointPixels the current mouse click point, in pixels
      */
-    public void makeDragBoxGraphics( final Color mouseToolColor ) {
-        dragBoxGroup.getChildren().clear();
+    public void initDragBox( final ClickLocation clickPointPixels ) {
+        initDragBox(
+                clickPointPixels,
+                dragShape,
+                ( Color ) dragBoxShape.getStroke() );
+    }
 
-        switch ( dragShape ) {
-            case RECTANGLE ->
-                    dragBoxShape = new Rectangle( dragBoxOriginPixels.getX(),
-                                                  dragBoxOriginPixels.getY(),
-                                                  0.0d,
-                                                  0.0d );
-            case CIRCLE ->
-                    dragBoxShape = new Circle( dragBoxOriginPixels.getX(),
-                                               dragBoxOriginPixels.getY(),
-                                               0.0d );
+    /**
+     * Initializes the Drag Box based on a click point, Drag Shape and Color.
+     * <p>
+     * TODO: Switch to JavaFX gesture-based Drag Boxes from this old AWT way?
+     *
+     * @param clickPointPixels the current mouse click point, in pixels
+     * @param shape            the Drag Shape to use for the Drag Box
+     * @param mouseToolColor   color for the outline/fill of the Drag Box
+     */
+    public void initDragBox( final ClickLocation clickPointPixels,
+                             final DragShape shape,
+                             final Color mouseToolColor ) {
+        final double xPixels = clickPointPixels.x;
+        final double yPixels = clickPointPixels.y;
+
+        dragBoxOriginPixels = new Point2D( xPixels, yPixels );
+        dragBoxPixels = new BoundingBox(
+                xPixels, yPixels, 0.0d, 0.0d );
+
+        // Build initial Drag Box graphics at the new Drag Box origin.
+        makeDragBoxGraphics( shape, mouseToolColor );
+
+        // Show the Drag Box in the Scene Graph.
+        dragBoxGroup.setVisible( true );
+
+        dragBoxActive = true;
+    }
+
+    /**
+     * Create (or replace) the visual shape for the Drag Box at the drag origin.
+     *
+     * @param shape          the Drag Shape to use for the Drag Box
+     * @param mouseToolColor color for the outline/fill of the Drag Box
+     */
+    public void makeDragBoxGraphics( final DragShape shape,
+                                     final Color mouseToolColor ) {
+        // Reset the Drag Box to confidently start with a clean slate.
+        resetDragBox();
+
+        switch ( shape ) {
+            case RECTANGLE -> dragBoxShape = makeRectangularDragBox();
+            case CIRCLE -> dragBoxShape = makeCircularDragBox();
         }
+
+        if ( dragBoxShape == null ) {
+            return;
+        }
+
+        // Cache the new Drag Shape for reference on drag updates.
+        setDragShape( shape );
 
         // Make the Rectangle associated with the Drag Box.
         // NOTE: This was the old way, before we supported two drag shapes.
@@ -161,7 +236,9 @@ public class DragBoxManager {
                                                mouseToolColor.getBlue(),
                                                0.15d );
         dragBoxShape.setFill( mouseToolFill );
-        dragBoxShape.setStrokeWidth( 1.5d );
+
+        // TODO: Make the Drag Box stroke width settable by downstream clients?
+        dragBoxShape.setStrokeWidth( DRAG_BOX_STROKE_WIDTH );
 
         // For simple line graphics that do not infer area closure, only the
         // centered stroke avoids effective doubling of intended stroke width.
@@ -172,95 +249,91 @@ public class DragBoxManager {
         // final mark for a graphic and thus cause confusion over its extrusion.
         dragBoxShape.setStrokeLineCap( StrokeLineCap.BUTT );
 
-        // Grab the dash pattern to use for highlighting.
-        final List< Double > highlightDashPattern
-                = HighlightUtilities.getHighlightDashPattern( 1.25d );
-
         // Apply the highlighting pattern, as the Drag Box is always selected.
-        HighlightUtilities.applyHighlight( dragBoxShape,
-                                           true,
-                                           highlightDashPattern );
+        HighlightUtilities.applyHighlight(
+                dragBoxShape,
+                true,
+                HIGHLIGHT_DASH_PATTERN );
 
+        // Add the new Drag Box Shape to the Scene Graph.
         dragBoxGroup.getChildren().add( dragBoxShape );
-
-        // Hide the Drag Box Group until it is needed.
-        // TODO: Verify that we should still wait to show the Drag Box.
-        dragBoxGroup.setVisible( false );
     }
 
-    // TODO: Switch to JavaFX gesture-based Drag Boxes from this old AWT way?
-    public void initDragBox( final ClickLocation clickPointPixels ) {
-        dragBoxActive = true;
+    private Shape makeRectangularDragBox() {
+        return new Rectangle(
+                dragBoxOriginPixels.getX(),
+                dragBoxOriginPixels.getY(),
+                0.0d,
+                0.0d );
+    }
 
-        final double xPixels = clickPointPixels.x;
-        final double yPixels = clickPointPixels.y;
-
-        dragBoxOriginPixels = new Point2D( xPixels, yPixels );
-        dragBoxPixels = new BoundingBox( xPixels, yPixels, 0.0d, 0.0d );
-
-        // Build initial graphics at the origin.
-        if ( dragBoxShape != null ) {
-            makeDragBoxGraphics( ( Color ) dragBoxShape.getStroke() );
-        }
-
-        // Show the Drag Box in the Scene Graph.
-        dragBoxGroup.setVisible( true );
+    private Shape makeCircularDragBox() {
+        return new Circle(
+                dragBoxOriginPixels.getX(),
+                dragBoxOriginPixels.getY(),
+                0.0d );
     }
 
     /**
-     * Update the drag shape's size (and position for rectangle) as the mouse
-     * moves.
+     * Update the drag shape's size (and screen position) as the mouse moves.
      *
      * @param mouseLocationPixels current mouse coordinates
      */
     public void updateDragBoxSize( final ClickLocation mouseLocationPixels ) {
-        double dx = mouseLocationPixels.x - dragBoxOriginPixels.getX();
-        double dy = mouseLocationPixels.y - dragBoxOriginPixels.getY();
+        // To simplify handling logic, first get the two reference points in
+        // order from the perspective of screen coordinates (origin = left/top).
+        Point2D firstGrabbedLoc = new Point2D(
+                dragBoxOriginPixels.getX(),
+                dragBoxOriginPixels.getY() );
+        Point2D lastGrabbedLoc = new Point2D(
+                mouseLocationPixels.x,
+                mouseLocationPixels.y );
+
+        if ( lastGrabbedLoc.getX() < firstGrabbedLoc.getX() ) {
+            final Point2D newLastGrab = new Point2D(
+                    firstGrabbedLoc.getX(),
+                    lastGrabbedLoc.getY() );
+            final Point2D newFirstGrab = new Point2D(
+                    lastGrabbedLoc.getX(),
+                    firstGrabbedLoc.getY() );
+            lastGrabbedLoc = newLastGrab;
+            firstGrabbedLoc = newFirstGrab;
+        }
+        if ( lastGrabbedLoc.getY() < firstGrabbedLoc.getY() ) {
+            final Point2D newLastGrab = new Point2D(
+                    lastGrabbedLoc.getX(),
+                    firstGrabbedLoc.getY() );
+            final Point2D newFirstGrab = new Point2D(
+                    firstGrabbedLoc.getX(),
+                    lastGrabbedLoc.getY() );
+            lastGrabbedLoc = newLastGrab;
+            firstGrabbedLoc = newFirstGrab;
+        }
+
+        // TODO: Test to see if the rectangle wraps around any known limits.
+        // NOTE: We always assume the smallest of the two possible rectangles.
+        final double dragWidthPixels
+                = lastGrabbedLoc.getX() - firstGrabbedLoc.getX();
+        final double dragHeightPixels
+                = lastGrabbedLoc.getY() - firstGrabbedLoc.getY();
 
         switch ( dragShape ) {
             case RECTANGLE -> {
-                double width = FastMath.abs( dx );
-                double height = FastMath.abs( dy );
-                double x = ( dx >= 0.0d )
-                           ? dragBoxOriginPixels.getX()
-                           : dragBoxOriginPixels.getX() - width;
-                double y = ( dy >= 0.0d )
-                           ? dragBoxOriginPixels.getY()
-                           : dragBoxOriginPixels.getY() - height;
-                dragBoxPixels = new BoundingBox( x, y, width, height );
+                dragBoxPixels = new BoundingBox(
+                        firstGrabbedLoc.getX(),
+                        firstGrabbedLoc.getY(),
+                        dragWidthPixels,
+                        dragHeightPixels );
             }
             case CIRCLE -> {
-                double radius = FastMath.hypot( dx, dy );
-                double diameter = radius * 2.0d;
-                double x = dragBoxOriginPixels.getX() - radius;
-                double y = dragBoxOriginPixels.getY() - radius;
+                final double radius = FastMath.hypot(
+                        dragWidthPixels, dragHeightPixels );
+                final double diameter = radius * 2.0d;
+                final double x = dragBoxOriginPixels.getX() - radius;
+                final double y = dragBoxOriginPixels.getY() - radius;
                 dragBoxPixels = new BoundingBox( x, y, diameter, diameter );
             }
         }
-
-        // Update the Drag Box size based on the deltas in all dimensions.
-        // NOTE: Due to the possibility of dynamically swapping the vertices
-        //  based on drag direction, we have to take both min and max to be
-        //  quadrant sensitive, but stay aware of the API's upper left bias.
-        // NOTE: This was the old way, before we supported two drag shapes. We
-        //  may need to consult this logic if the new way doesn't enforce the
-        //  upper right corner or otherwise has new edge case issues.
-        /*
-        final double ulxPixels = FastMath.min( dragBoxOriginPixels.getX(),
-                                               mouseLocationPixels.x );
-        final double ulyPixels = FastMath.min( dragBoxOriginPixels.getY(),
-                                               mouseLocationPixels.y );
-        final double lrxPixels = FastMath.max( dragBoxOriginPixels.getX(),
-                                               mouseLocationPixels.x );
-        final double lryPixels = FastMath.max( dragBoxOriginPixels.getY(),
-                                               mouseLocationPixels.y );
-
-        final double widthPixels = FastMath.abs( ulxPixels - lrxPixels );
-        final double heightPixels = FastMath.abs( ulyPixels - lryPixels );
-
-        dragBoxPixels = new BoundingBox(
-                ulxPixels, ulyPixels, widthPixels, heightPixels );
-        */
 
         // Now update the visual element associated with the Drag Box.
         updateDragBoxGraphics();
@@ -270,15 +343,19 @@ public class DragBoxManager {
      * Refresh the visual shape based on the current bounds or radius.
      */
     public void updateDragBoxGraphics() {
+        if ( ( dragBoxShape == null ) || ( dragBoxPixels == null ) ) {
+            return;
+        }
+
         // Update the dimensions of the Rectangle associated with the Drag Box.
         switch ( dragBoxShape ) {
-            case Rectangle rectangle -> {
+            case final Rectangle rectangle -> {
                 rectangle.setX( dragBoxPixels.getMinX() );
                 rectangle.setY( dragBoxPixels.getMinY() );
                 rectangle.setWidth( dragBoxPixels.getWidth() );
                 rectangle.setHeight( dragBoxPixels.getHeight() );
             }
-            case Circle circle -> {
+            case final Circle circle -> {
                 circle.setCenterX( dragBoxOriginPixels.getX() );
                 circle.setCenterY( dragBoxOriginPixels.getY() );
                 circle.setRadius( 0.5d * dragBoxPixels.getWidth() );
@@ -289,10 +366,39 @@ public class DragBoxManager {
     }
 
     /**
-     * Stop the drag and hide the shape.
+     * Reset the Drag Box to stop Drag Box tracking and to hide the shape.
      */
-    public void clearDragBox() {
+    public final void resetDragBox() {
+        // Inform downstream clients to pre-process additional drag actions.
+        dragPreprocess = true;
+
+        // Disable the Drag Box until the next mouse pressed event reinitiates.
         dragBoxActive = false;
-        dragBoxShape.setVisible( false );
+
+        // Avoid potential side effects of mixed state by minimizing Drag Box.
+        dragBoxOriginPixels = new Point2D( 0.0d, 0.0d );
+        dragBoxPixels = new BoundingBox(
+                0.0d, 0.0d, 0.0d, 0.0d );
+
+        // Reset the Drag Shape to the most common choice of Rectangle.
+        dragShape = DragShape.RECTANGLE;
+
+        // Hide the Drag Box Group until it is needed again.
+        dragBoxGroup.setVisible( false );
+
+        // Remove the current Drag Box Shape from the Scene Graph, if present.
+        if ( dragBoxShape != null ) {
+            dragBoxGroup.getChildren().remove( dragBoxShape );
+
+            // To minimize chance of accidental rendition, nullify the shape.
+            dragBoxShape = null;
+        }
+    }
+
+    public boolean isDragBoxRenderable() {
+        return dragBoxActive
+               && ( dragBoxShape != null )
+               && dragBoxGroup.isVisible()
+               && dragBoxGroup.getChildren().contains( dragBoxShape );
     }
 }
