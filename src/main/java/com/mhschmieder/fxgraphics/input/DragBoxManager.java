@@ -79,7 +79,7 @@ public class DragBoxManager {
         HIGHLIGHT_DASH_PATTERN_ARRAY
                 = new double[ HIGHLIGHT_DASH_PATTERN.size() ];
         int dashIndex = 0;
-        for ( final Double dash : HIGHLIGHT_DASH_PATTERN_ARRAY ) {
+        for ( final Double dash : HIGHLIGHT_DASH_PATTERN ) {
             HIGHLIGHT_DASH_PATTERN_ARRAY[ dashIndex ] = dash.doubleValue();
             dashIndex++;
         }
@@ -121,6 +121,11 @@ public class DragBoxManager {
     public Group dragBoxGroup;
 
     public DragBoxManager() {
+        // Avoid potential side effects of mixed state by minimizing Drag Box.
+        dragBoxOriginPixels = new Point2D( 0.0d, 0.0d );
+        dragBoxPixels = new BoundingBox(
+                0.0d, 0.0d, 0.0d, 0.0d );
+
         // Make the Drag Box Group container once only, to avoid edge cases.
         dragBoxGroup = new Group();
 
@@ -202,6 +207,7 @@ public class DragBoxManager {
         // Reset the Drag Box to confidently start with a clean slate.
         resetDragBox();
 
+        // Make the shape associated with the Drag Box.
         switch ( shape ) {
             case RECTANGLE -> dragBoxShape = makeRectangularDragBox();
             case CIRCLE -> dragBoxShape = makeCircularDragBox();
@@ -213,18 +219,6 @@ public class DragBoxManager {
 
         // Cache the new Drag Shape for reference on drag updates.
         setDragShape( shape );
-
-        // Make the Rectangle associated with the Drag Box.
-        // NOTE: This was the old way, before we supported two drag shapes.
-        /*
-        final double x = dragBoxPixels.getMinX();
-        final double y = dragBoxPixels.getMinY();
-        final double width = FastMath.abs(
-                dragBoxPixels.getMaxX() - dragBoxPixels.getMinX() );
-        final double height = FastMath.abs(
-                dragBoxPixels.getMaxY() - dragBoxPixels.getMinY() );
-        dragBoxShape = new Rectangle( x, y, width, height );
-        */
 
         // Set all Mouse Tool graphics line strokes to an appropriate hue.
         dragBoxShape.setStroke( mouseToolColor );
@@ -374,11 +368,6 @@ public class DragBoxManager {
 
         // Disable the Drag Box until the next mouse pressed event reinitiates.
         dragBoxActive = false;
-
-        // Avoid potential side effects of mixed state by minimizing Drag Box.
-        dragBoxOriginPixels = new Point2D( 0.0d, 0.0d );
-        dragBoxPixels = new BoundingBox(
-                0.0d, 0.0d, 0.0d, 0.0d );
 
         // Reset the Drag Shape to the most common choice of Rectangle.
         dragShape = DragShape.RECTANGLE;
