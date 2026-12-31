@@ -32,8 +32,7 @@ package com.mhschmieder.fxgraphics.geometry;
 
 import com.mhschmieder.jmath.geometry.euclidean.Orientation;
 import com.mhschmieder.jmath.geometry.euclidean.VectorUtilities;
-import org.apache.commons.math3.geometry.euclidean.threed.Vector3D;
-import org.apache.commons.math3.util.FastMath;
+import org.hipparchus.geometry.euclidean.threed.Vector3D;
 
 import java.awt.geom.GeneralPath;
 import java.awt.geom.Path2D;
@@ -314,7 +313,7 @@ public class Wedge {
                                  - _cornerPointArray[ 0 ][ 0 ][ 1 ].getY();
         final double frontWidth = _cornerPointArray[ 1 ][ 1 ][ 1 ].getY()
                                   - _cornerPointArray[ 1 ][ 0 ][ 1 ].getY();
-        return FastMath.max( rearWidth, frontWidth );
+        return StrictMath.max( rearWidth, frontWidth );
     }
 
     public final double getMaximumHeight() {
@@ -322,7 +321,7 @@ public class Wedge {
                                   - _cornerPointArray[ 0 ][ 1 ][ 0 ].getZ();
         final double frontHeight = _cornerPointArray[ 1 ][ 1 ][ 1 ].getZ()
                                    - _cornerPointArray[ 1 ][ 1 ][ 0 ].getZ();
-        return FastMath.max( rearHeight, frontHeight );
+        return StrictMath.max( rearHeight, frontHeight );
     }
 
     public final double getMaximumDepth() {
@@ -330,7 +329,7 @@ public class Wedge {
                                      - _cornerPointArray[ 0 ][ 1 ][ 1 ].getX();
         final double rightSideDepth = _cornerPointArray[ 1 ][ 1 ][ 1 ].getX()
                                       - _cornerPointArray[ 0 ][ 1 ][ 1 ].getX();
-        return FastMath.max( leftSideDepth, rightSideDepth );
+        return StrictMath.max( leftSideDepth, rightSideDepth );
     }
 
     public Path getTopSideVectorGraphics() {
@@ -570,8 +569,8 @@ public class Wedge {
                 - _cornerPointArray[ 1 ][ 1 ][ 0 ].getZ() );
 
         final float crosshairsDimension = 0.5f
-                                          * FastMath.min( approximateHeight,
-                                                          FastMath.min(
+                                          * StrictMath.min( approximateHeight,
+                                                          StrictMath.min(
                                                                   approximateDepth,
                                                                   approximateWidth ) );
 

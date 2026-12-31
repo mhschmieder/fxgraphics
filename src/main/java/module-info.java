@@ -53,4 +53,5 @@ module fxgraphics {
     requires jmath;
     requires jphysics;
     requires org.jsoup;
+    requires hipparchus.geometry;
 }

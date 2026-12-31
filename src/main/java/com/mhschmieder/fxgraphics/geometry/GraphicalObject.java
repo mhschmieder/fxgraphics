@@ -36,7 +36,6 @@ import com.mhschmieder.fxgraphics.layers.LayerManagement;
 import com.mhschmieder.fxgraphics.paint.ColorConstants;
 import com.mhschmieder.fxgraphics.paint.ColorUtilities;
 import com.mhschmieder.fxgraphics.shape.ShapeGroup;
-import org.apache.commons.math3.util.FastMath;
 
 import java.util.Collection;
 import java.util.List;
@@ -162,9 +161,9 @@ public abstract class GraphicalObject
         final double thisLocationY = getLocationY();
         final double otherLocationX = other.getLocationX();
         final double otherLocationY = other.getLocationY();
-        final boolean locationXIdentical = 0.0001 >= FastMath.abs(
+        final boolean locationXIdentical = 0.0001 >= StrictMath.abs(
                 otherLocationX - thisLocationX );
-        final boolean locationYIdentical = 0.0001 >= FastMath.abs(
+        final boolean locationYIdentical = 0.0001 >= StrictMath.abs(
                 otherLocationY - thisLocationY );
         if ( !locationXIdentical || !locationYIdentical ) {
             return false;
@@ -443,8 +442,8 @@ public abstract class GraphicalObject
         final double centerY2 = otherBbox.getMinY() + ( 0.5d
                                                         * otherBbox.getHeight() );
 
-        return ( FastMath.abs( clickPoint.distance( centerX1, centerY1 ) )
-                 < FastMath.abs( clickPoint.distance( centerX2, centerY2 ) ) );
+        return ( StrictMath.abs( clickPoint.distance( centerX1, centerY1 ) )
+                 < StrictMath.abs( clickPoint.distance( centerX2, centerY2 ) ) );
     }
 
     public final void highlight( final boolean highlightOn ) {
@@ -679,7 +678,7 @@ public abstract class GraphicalObject
         //  Shapes using a new method, to avoid getting false negatives.
         final double contextWidth = contextBounds.getWidth();
         final double contextHeight = contextBounds.getHeight();
-        final double contextLengthMinimum = FastMath.min( contextWidth,
+        final double contextLengthMinimum = StrictMath.min( contextWidth,
                                                           contextHeight );
 
         // NOTE: For tight fit, we use AWT as it is boundary path based vs.

@@ -34,7 +34,6 @@ import com.mhschmieder.fxgraphics.layers.Layer;
 import com.mhschmieder.fxgraphics.shape.ShapeGroup;
 import com.mhschmieder.fxgraphics.shape.ShapeUtilities;
 import com.mhschmieder.jcommons.lang.LabeledObject;
-import org.apache.commons.math3.util.FastMath;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -137,7 +136,7 @@ public abstract class LinearObject extends GraphicalObject
         //  method as a tolerance.
         final double contextWidth = contextBounds.getWidth();
         final double contextHeight = contextBounds.getHeight();
-        final double contextLengthMinimum = FastMath.min( contextWidth,
+        final double contextLengthMinimum = StrictMath.min( contextWidth,
                                                           contextHeight );
 
         // NOTE: We conditionally use a fudge factor (for small context bounds)
@@ -186,7 +185,7 @@ public abstract class LinearObject extends GraphicalObject
         if ( isUseAsProjector() ) {
             // First, draw the baseline below the Linear Object's minimum y
             // point.
-            final double baselineY = FastMath.min( line.getStartY(),
+            final double baselineY = StrictMath.min( line.getStartY(),
                                                    line.getEndY() );
             ShapeUtilities.drawLine( lines,
                                      line.getStartX(),
@@ -426,11 +425,11 @@ public abstract class LinearObject extends GraphicalObject
 
     // NOTE: This was an early attempt to export to DXF. It may get revived.
     // public final void saveToDxf( final DXFExport dxfExport ) {
-    // final int x1 = ( int ) FastMath.round( getX1() );
-    // final int y1 = ( int ) FastMath.round( getY1() );
+    // final int x1 = ( int ) StrictMath.round( getX1() );
+    // final int y1 = ( int ) StrictMath.round( getY1() );
     //
-    // final int x2 = ( int ) FastMath.round( getX2() );
-    // final int y2 = ( int ) FastMath.round( getY2() );
+    // final int x2 = ( int ) StrictMath.round( getX2() );
+    // final int y2 = ( int ) StrictMath.round( getY2() );
     //
     // DXFLayer dxfLayer = new DXFLayer( "Line" );
     // dxfExport.setCurrentLayer( dxfLayer );

@@ -37,9 +37,8 @@ import com.mhschmieder.jmath.geometry.euclidean.FacingDirection;
 import com.mhschmieder.jmath.geometry.euclidean.Orientation;
 import com.mhschmieder.jmath.geometry.euclidean.OrthogonalAxes;
 import com.mhschmieder.jmath.geometry.euclidean.VectorUtilities;
-import org.apache.commons.math3.geometry.euclidean.threed.Vector3D;
-import org.apache.commons.math3.geometry.euclidean.twod.Vector2D;
-import org.apache.commons.math3.util.FastMath;
+import org.hipparchus.geometry.euclidean.threed.Vector3D;
+import org.hipparchus.geometry.euclidean.twod.Vector2D;
 
 import javafx.scene.transform.Affine;
 
@@ -186,8 +185,8 @@ public abstract class SolidObject extends GraphicalObject {
         //  the generic "equals()" method to return a false negative.
         if ( !super.equals( obj )
              || !getGcInVenueCoordinates().equals( other.getGcInVenueCoordinates() )
-             || !getOrientation().equals( other.getOrientation() )
-             || !getFacingDirection().equals( other.getFacingDirection() ) ) {
+             || getOrientation() != other.getOrientation()
+             || getFacingDirection() != other.getFacingDirection() ) {
             return false;
         }
 
@@ -272,7 +271,7 @@ public abstract class SolidObject extends GraphicalObject {
         // NOTE: Transforms are applied in reverse order, so we set the
         //  rotation before the inversion in order to match the behavior of the
         //  Vector3D based methods elsewhere.
-        affineTransform.rotate( FastMath.toRadians( getAngleDegrees() ) );
+        affineTransform.rotate( StrictMath.toRadians( getAngleDegrees() ) );
 
         // NOTE: Although we often fetch geometry from a 3D grid of Rig Points,
         //  the Rig Point ordering is merely for getting the opposite face and
@@ -379,7 +378,7 @@ public abstract class SolidObject extends GraphicalObject {
         vectorInProjectedObjectCoordinates = VectorUtilities.rotateInPlane(
                 vectorInProjectedObjectCoordinates,
                 OrthogonalAxes.XY,
-                FastMath.toRadians( getAngleDegrees() ) );
+                StrictMath.toRadians( getAngleDegrees() ) );
 
         return vectorInProjectedObjectCoordinates;
     }

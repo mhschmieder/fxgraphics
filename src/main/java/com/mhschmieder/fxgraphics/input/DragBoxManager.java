@@ -31,7 +31,6 @@
 package com.mhschmieder.fxgraphics.input;
 
 import com.mhschmieder.fxgraphics.render.HighlightUtilities;
-import org.apache.commons.math3.util.FastMath;
 
 import java.util.List;
 
@@ -320,7 +319,7 @@ public class DragBoxManager {
                         dragHeightPixels );
             }
             case CIRCLE -> {
-                final double radius = FastMath.hypot(
+                final double radius = StrictMath.hypot(
                         dragWidthPixels, dragHeightPixels );
                 final double diameter = radius * 2.0d;
                 final double x = dragBoxOriginPixels.getX() - radius;

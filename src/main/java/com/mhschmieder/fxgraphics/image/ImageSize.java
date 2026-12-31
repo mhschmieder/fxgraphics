@@ -30,8 +30,6 @@
  */
 package com.mhschmieder.fxgraphics.image;
 
-import org.apache.commons.math3.util.FastMath;
-
 import java.text.NumberFormat;
 import java.text.ParseException;
 import java.util.Locale;
@@ -175,7 +173,7 @@ public class ImageSize {
         }
 
         // NOTE: This is a fail-safe in case of any uncaught exceptions.
-        return FastMath.min( PIXEL_DIMENSIONS_HEIGHT_DEFAULT,
+        return StrictMath.min( PIXEL_DIMENSIONS_HEIGHT_DEFAULT,
                              PIXEL_DIMENSIONS_WIDTH_DEFAULT );
     }
 

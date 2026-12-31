@@ -30,12 +30,11 @@
  */
 package com.mhschmieder.fxgraphics.geometry;
 
-import com.mhschmieder.jmath.MathUtilities;
 import com.mhschmieder.jmath.geometry.euclidean.Axis;
 import com.mhschmieder.jmath.geometry.euclidean.OrthogonalAxes;
+import com.mhschmieder.jmath.util.XMath;
 import com.mhschmieder.jphysics.measure.DistanceConversion;
 import com.mhschmieder.jphysics.measure.DistanceUnit;
-import org.apache.commons.math3.util.FastMath;
 
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
@@ -214,13 +213,13 @@ public final class GeometryUtilities {
         }
 
         final double axis1ValueRotated =
-                ( axis1Value * FastMath.cos( angleInRadians ) ) - ( axis2Value
-                                                                    * FastMath.sin(
+                ( axis1Value * StrictMath.cos( angleInRadians ) ) - ( axis2Value
+                                                                    * StrictMath.sin(
                         angleInRadians ) );
 
         final double axis2ValueRotated =
-                ( axis1Value * FastMath.sin( angleInRadians ) ) + ( axis2Value
-                                                                    * FastMath.cos(
+                ( axis1Value * StrictMath.sin( angleInRadians ) ) + ( axis2Value
+                                                                    * StrictMath.cos(
                         angleInRadians ) );
 
         Point3D rotatedPoint = Point3D.ZERO;
@@ -257,7 +256,7 @@ public final class GeometryUtilities {
                                     final boolean useFuzzyEq ) {
         if ( useFuzzyEq ) {
             // Add a fudge factor to account for floating point imprecision.
-            final double fudgeFactor = 0.02d * FastMath.max( bounds.getWidth(),
+            final double fudgeFactor = 0.02d * StrictMath.max( bounds.getWidth(),
                                                              bounds.getHeight() );
             final Rectangle2D rect2 = new Rectangle2D(
                     bounds.getMinX() - fudgeFactor,
@@ -602,12 +601,12 @@ public final class GeometryUtilities {
                                               final double end ) {
         final double inversePosition = 1.0d - position;
 
-        final double b1 = FastMath.pow( position, 3.0d );
-        final double b2 = 3.0d * MathUtilities.sqr( position )
+        final double b1 = StrictMath.pow( position, 3.0d );
+        final double b2 = 3.0d * XMath.square( position )
                           * inversePosition;
-        final double b3 = 3.0d * MathUtilities.sqr( inversePosition )
+        final double b3 = 3.0d * XMath.square( inversePosition )
                           * position;
-        final double b4 = FastMath.pow( inversePosition, 3.0d );
+        final double b4 = StrictMath.pow( inversePosition, 3.0d );
 
         return ( b1 * start ) + ( b2 * control1 ) + ( b3 * control2 ) + ( b4
                                                                           * end );
@@ -634,9 +633,9 @@ public final class GeometryUtilities {
                                                    final double end ) {
         final double inversePosition = 1.0d - position;
 
-        final double b1 = MathUtilities.sqr( inversePosition );
+        final double b1 = XMath.square( inversePosition );
         final double b2 = 2.0d * inversePosition * position;
-        final double b3 = MathUtilities.sqr( position );
+        final double b3 = XMath.square( position );
 
         return ( b1 * start ) + ( b2 * control ) + ( b3 * end );
     }
@@ -656,8 +655,8 @@ public final class GeometryUtilities {
                                      final double y,
                                      final double offsetX,
                                      final double theta ) {
-        final double xTransformed = ( ( x * FastMath.cos( theta ) ) - ( y
-                                                                        * FastMath.sin(
+        final double xTransformed = ( ( x * StrictMath.cos( theta ) ) - ( y
+                                                                        * StrictMath.sin(
                 theta ) ) ) + offsetX;
         return xTransformed;
     }
@@ -677,8 +676,8 @@ public final class GeometryUtilities {
                                      final double y,
                                      final double offsetY,
                                      final double theta ) {
-        final double yTransformed = ( ( x * FastMath.sin( theta ) ) + ( y
-                                                                        * FastMath.cos(
+        final double yTransformed = ( ( x * StrictMath.sin( theta ) ) + ( y
+                                                                        * StrictMath.cos(
                 theta ) ) ) + offsetY;
         return yTransformed;
     }
@@ -712,26 +711,26 @@ public final class GeometryUtilities {
 
         // Convert ellipse rotation angle from degrees to radians.
         final double xAxisRotationRadians
-                = FastMath.toRadians( arcTo.getXAxisRotation() );
-        final double cosAngle = FastMath.cos( xAxisRotationRadians );
-        final double sinAngle = FastMath.sin( xAxisRotationRadians );
+                = StrictMath.toRadians( arcTo.getXAxisRotation() );
+        final double cosAngle = StrictMath.cos( xAxisRotationRadians );
+        final double sinAngle = StrictMath.sin( xAxisRotationRadians );
 
         // Step 1: Compute (x1, y1).
         final double x1 = ( cosAngle * dx2 ) + ( sinAngle * dy2 );
         final double y1 = ( -sinAngle * dx2 ) + ( cosAngle * dy2 );
 
         // Gather the squares of relevant terms, as pre-factors.
-        double rx = FastMath.abs( arcTo.getRadiusX() );
-        double ry = FastMath.abs( arcTo.getRadiusY() );
-        double Prx = MathUtilities.sqr( rx );
-        double Pry = MathUtilities.sqr( ry );
-        final double Px1 = MathUtilities.sqr( x1 );
-        final double Py1 = MathUtilities.sqr( y1 );
+        double rx = StrictMath.abs( arcTo.getRadiusX() );
+        double ry = StrictMath.abs( arcTo.getRadiusY() );
+        double Prx = XMath.square( rx );
+        double Pry = XMath.square( ry );
+        final double Px1 = XMath.square( x1 );
+        final double Py1 = XMath.square( y1 );
 
         // Check that the two ellipse radii are large enough, via ratios.
         final double radiiCheck = ( Px1 / Prx ) + ( Py1 / Pry );
         if ( radiiCheck > 1.0d ) {
-            final double radialRoot = FastMath.sqrt( radiiCheck );
+            final double radialRoot = StrictMath.sqrt( radiiCheck );
             rx *= radialRoot;
             ry *= radialRoot;
 
@@ -740,8 +739,8 @@ public final class GeometryUtilities {
             }
 
             // Recalculate the squares of the adjusted radii.
-            Prx = MathUtilities.sqr( rx );
-            Pry = MathUtilities.sqr( ry );
+            Prx = XMath.square( rx );
+            Pry = XMath.square( ry );
         }
 
         // Step 2: Compute (cx1, cy1).
@@ -752,8 +751,8 @@ public final class GeometryUtilities {
                         : 1.0d );
         double sq = ( ( Prx * Pry ) - ( Prx * Py1 ) - ( Pry * Px1 ) ) / (
                 ( Prx * Py1 ) + ( Pry * Px1 ) );
-        sq = FastMath.max( 0.0d, sq );
-        final double coef = ( sign * FastMath.sqrt( sq ) );
+        sq = StrictMath.max( 0.0d, sq );
+        final double coef = ( sign * StrictMath.sqrt( sq ) );
         final double cx1 = coef * ( ( rx * y1 ) / ry );
         final double cy1 = coef * ( -( ry * x1 ) / rx );
 
@@ -764,24 +763,24 @@ public final class GeometryUtilities {
         final double vy = ( -y1 - cy1 ) / ry;
 
         // Compute the angle start.
-        double n = FastMath.hypot( ux, uy );
+        double n = StrictMath.hypot( ux, uy );
         double p = ux; // (1d * ux) + (0d * uy)
         sign = ( ( uy < 0.0d )
                  ? -1d
                  : 1.0d );
-        double angleStartDegrees = FastMath.toDegrees(
-                sign * FastMath.acos( p / n ) );
+        double angleStartDegrees = StrictMath.toDegrees(
+                sign * StrictMath.acos( p / n ) );
 
         // Compute the angle extent.
-        n = FastMath.sqrt(
-                ( MathUtilities.sqr( ux ) + MathUtilities.sqr( uy ) ) * (
-                        MathUtilities.sqr( vx ) + MathUtilities.sqr( vy ) ) );
+        n = StrictMath.sqrt(
+                ( XMath.square( ux ) + XMath.square( uy ) ) * (
+                        XMath.square( vx ) + XMath.square( vy ) ) );
         p = ( ux * vx ) + ( uy * vy );
         sign = ( ( ( ux * vy ) - ( uy * vx ) ) < 0.0d )
                ? -1d
                : 1.0d;
-        double angleExtentDegrees = FastMath.toDegrees(
-                sign * FastMath.acos( p / n ) );
+        double angleExtentDegrees = StrictMath.toDegrees(
+                sign * StrictMath.acos( p / n ) );
         if ( !localSweepFlag && ( angleExtentDegrees > 0.0d ) ) {
             angleExtentDegrees -= 360d;
         }
@@ -796,9 +795,9 @@ public final class GeometryUtilities {
         final double arcMidAngleDegrees = 0.5d * ( angleStartDegrees
                                                    + angleExtentDegrees );
         final double arcMidAngleRadians
-                = FastMath.toRadians( arcMidAngleDegrees );
-        final double arcMidX = FastMath.cos( arcMidAngleRadians );
-        final double arcMidY = FastMath.sin( arcMidAngleRadians );
+                = StrictMath.toRadians( arcMidAngleDegrees );
+        final double arcMidX = StrictMath.cos( arcMidAngleRadians );
+        final double arcMidY = StrictMath.sin( arcMidAngleRadians );
 
         return new Point2D( arcMidX, arcMidY );
     }
@@ -828,12 +827,12 @@ public final class GeometryUtilities {
      */
     public static BoundingBox getIntersection( final Bounds rect1,
                                                final Bounds rect2 ) {
-        final double x1 = FastMath.max( rect1.getMinX(), rect2.getMinX() );
-        final double y1 = FastMath.max( rect1.getMinY(), rect2.getMinY() );
-        final double z1 = FastMath.max( rect1.getMinZ(), rect2.getMinZ() );
-        final double x2 = FastMath.min( rect1.getMaxX(), rect2.getMaxX() );
-        final double y2 = FastMath.min( rect1.getMaxY(), rect2.getMaxY() );
-        final double z2 = FastMath.min( rect1.getMaxZ(), rect2.getMaxZ() );
+        final double x1 = StrictMath.max( rect1.getMinX(), rect2.getMinX() );
+        final double y1 = StrictMath.max( rect1.getMinY(), rect2.getMinY() );
+        final double z1 = StrictMath.max( rect1.getMinZ(), rect2.getMinZ() );
+        final double x2 = StrictMath.min( rect1.getMaxX(), rect2.getMaxX() );
+        final double y2 = StrictMath.min( rect1.getMaxY(), rect2.getMaxY() );
+        final double z2 = StrictMath.min( rect1.getMaxZ(), rect2.getMaxZ() );
         final double width = x2 - x1;
         final double height = y2 - y1;
         final double depth = z2 - z1;
@@ -856,10 +855,10 @@ public final class GeometryUtilities {
      */
     public static Rectangle2D getIntersection( final Rectangle2D rect1,
                                                final Rectangle2D rect2 ) {
-        final double x1 = FastMath.max( rect1.getMinX(), rect2.getMinX() );
-        final double y1 = FastMath.max( rect1.getMinY(), rect2.getMinY() );
-        final double x2 = FastMath.min( rect1.getMaxX(), rect2.getMaxX() );
-        final double y2 = FastMath.min( rect1.getMaxY(), rect2.getMaxY() );
+        final double x1 = StrictMath.max( rect1.getMinX(), rect2.getMinX() );
+        final double y1 = StrictMath.max( rect1.getMinY(), rect2.getMinY() );
+        final double x2 = StrictMath.min( rect1.getMaxX(), rect2.getMaxX() );
+        final double y2 = StrictMath.min( rect1.getMaxY(), rect2.getMaxY() );
         final double width = x2 - x1;
         final double height = y2 - y1;
         final boolean intersects = ( width >= 0 ) && ( height >= 0 );
@@ -1169,7 +1168,7 @@ public final class GeometryUtilities {
                                      final double y2,
                                      final double px,
                                      final double py ) {
-        return FastMath.sqrt( ptLineDistSq( x1, y1, x2, y2, px, py ) );
+        return StrictMath.sqrt( ptLineDistSq( x1, y1, x2, y2, px, py ) );
     }
 
     /**
@@ -1353,7 +1352,7 @@ public final class GeometryUtilities {
                                     final double y2,
                                     final double px,
                                     final double py ) {
-        return FastMath.sqrt( ptSegDistSq( x1, y1, x2, y2, px, py ) );
+        return StrictMath.sqrt( ptSegDistSq( x1, y1, x2, y2, px, py ) );
     }
 
     /**
@@ -1425,8 +1424,8 @@ public final class GeometryUtilities {
                 // dotprod is the length of the px,py vector
                 // projected on the x2,y2=>x1,y1 vector times the
                 // length of the x2,y2=>x1,y1 vector
-                projlenSq = MathUtilities.sqr( dotprod ) / (
-                        MathUtilities.sqr( x2Adjusted ) + MathUtilities.sqr(
+                projlenSq = XMath.square( dotprod ) / (
+                        XMath.square( x2Adjusted ) + XMath.square(
                                 y2Adjusted ) );
             }
         }
@@ -1435,7 +1434,7 @@ public final class GeometryUtilities {
         // vector minus the length of its projection onto the line
         // (which is zero if the projection falls outside the range
         // of the line segment).
-        double lenSq = ( MathUtilities.sqr( pxAdjusted ) + MathUtilities.sqr(
+        double lenSq = ( XMath.square( pxAdjusted ) + XMath.square(
                 pyAdjusted ) ) - projlenSq;
         if ( lenSq < 0.0d ) {
             lenSq = 0.0d;
@@ -1647,10 +1646,10 @@ public final class GeometryUtilities {
             // are non-existent and we can return any non-existent rectangle
             // as an answer. Thus, returning r2 meets that criterion.
             // Either way, r2 is our answer.
-            return new java.awt.Rectangle( ( int ) FastMath.round( r2.getMinX() ),
-                                           ( int ) FastMath.round( r2.getMinY() ),
-                                           ( int ) FastMath.round( r2.getWidth() ),
-                                           ( int ) FastMath.round( r2.getHeight() ) );
+            return new java.awt.Rectangle( ( int ) StrictMath.round( r2.getMinX() ),
+                                           ( int ) StrictMath.round( r2.getMinY() ),
+                                           ( int ) StrictMath.round( r2.getWidth() ),
+                                           ( int ) StrictMath.round( r2.getHeight() ) );
         }
 
         double rx2 = r2.getWidth();
@@ -1662,10 +1661,10 @@ public final class GeometryUtilities {
             // are non-existent and we can return any non-existent rectangle
             // as an answer. Thus, returning r1 meets that criterion.
             // Either way, r1 is our answer.
-            return new java.awt.Rectangle( ( int ) FastMath.round( r1.getMinX() ),
-                                           ( int ) FastMath.round( r1.getMinY() ),
-                                           ( int ) FastMath.round( r1.getWidth() ),
-                                           ( int ) FastMath.round( r1.getHeight() ) );
+            return new java.awt.Rectangle( ( int ) StrictMath.round( r1.getMinX() ),
+                                           ( int ) StrictMath.round( r1.getMinY() ),
+                                           ( int ) StrictMath.round( r1.getWidth() ),
+                                           ( int ) StrictMath.round( r1.getHeight() ) );
         }
 
         double tx1 = r1.getMinX();
@@ -1704,10 +1703,10 @@ public final class GeometryUtilities {
             ty2 = Double.MAX_VALUE;
         }
 
-        return new java.awt.Rectangle( ( int ) FastMath.round( tx1 ),
-                                       ( int ) FastMath.round( ty1 ),
-                                       ( int ) FastMath.round( tx2 ),
-                                       ( int ) FastMath.round( ty2 ) );
+        return new java.awt.Rectangle( ( int ) StrictMath.round( tx1 ),
+                                       ( int ) StrictMath.round( ty1 ),
+                                       ( int ) StrictMath.round( tx2 ),
+                                       ( int ) StrictMath.round( ty2 ) );
     }
 
     /**

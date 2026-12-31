@@ -32,7 +32,6 @@ package com.mhschmieder.fxgraphics.shape;
 
 import com.mhschmieder.fxgraphics.geometry.GeometryUtilities;
 import com.mhschmieder.fxgraphics.paint.ColorConstants;
-import org.apache.commons.math3.util.FastMath;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -304,17 +303,17 @@ public final class ShapeUtilities {
                                     final boolean closed ) {
         // Draw a single arc, at the specified distance from its bounding box.
         // NOTE: We flip y-axis related values due to screen coordinates.
-        final double beginAngleRadians = FastMath.toRadians( arcStartDegrees );
-        final double cosBegin = FastMath.cos( beginAngleRadians );
-        final double sinBegin = -FastMath.sin( beginAngleRadians );
+        final double beginAngleRadians = StrictMath.toRadians( arcStartDegrees );
+        final double cosBegin = StrictMath.cos( beginAngleRadians );
+        final double sinBegin = -StrictMath.sin( beginAngleRadians );
         final double startX = left + ( arcRadiusX * ( 1.0d + cosBegin ) );
         final double startY = top + ( arcRadiusY * ( 1.0d + sinBegin ) );
         pathElements.add( new MoveTo( startX, startY ) );
 
-        final double endAngleRadians = FastMath.toRadians( arcExtentDegrees )
+        final double endAngleRadians = StrictMath.toRadians( arcExtentDegrees )
                                        + beginAngleRadians;
-        final double cosEnd = FastMath.cos( endAngleRadians );
-        final double sinEnd = -FastMath.sin( endAngleRadians );
+        final double cosEnd = StrictMath.cos( endAngleRadians );
+        final double sinEnd = -StrictMath.sin( endAngleRadians );
         final double endX = left + ( arcRadiusX * ( 1.0d + cosEnd ) );
         final double endY = top + ( arcRadiusY * ( 1.0d + sinEnd ) );
         pathElements.add( new ArcTo( arcRadiusX,
@@ -670,7 +669,7 @@ public final class ShapeUtilities {
                                     final double[] xPts,
                                     final double[] yPts ) {
         // NOTE: Substituting Polyline for now, as Polygon isn't showing up.
-        final int numberOfVertices = FastMath.min( xPts.length, yPts.length );
+        final int numberOfVertices = StrictMath.min( xPts.length, yPts.length );
         final List< Double > coordinates = new ArrayList<>(
                 2 * ( numberOfVertices + 1 ) );
         for ( int i = 0; i < numberOfVertices; i++ ) {
@@ -696,7 +695,7 @@ public final class ShapeUtilities {
     public static void drawPolyline( final List< Shape > polylineGraphics,
                                      final double[] xPts,
                                      final double[] yPts ) {
-        final int numberOfVertices = FastMath.min( xPts.length, yPts.length );
+        final int numberOfVertices = StrictMath.min( xPts.length, yPts.length );
         final List< Double > coordinates = new ArrayList<>(
                 2 * numberOfVertices );
         for ( int i = 0; i < numberOfVertices; i++ ) {

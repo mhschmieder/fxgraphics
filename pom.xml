@@ -49,6 +49,12 @@
     </developers>
 
     <dependencies>
+        <!-- Source: https://mvnrepository.com/artifact/org.hipparchus/hipparchus-geometry -->
+        <dependency>
+            <groupId>org.hipparchus</groupId>
+            <artifactId>hipparchus-geometry</artifactId>
+            <version>5.0</version>
+        </dependency>
         <!-- https://mvnrepository.com/artifact/org.apache.commons/commons-math3 -->
         <dependency>
             <groupId>org.apache.commons</groupId>

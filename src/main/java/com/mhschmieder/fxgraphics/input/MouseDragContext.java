@@ -97,8 +97,8 @@ public class MouseDragContext {
         //  present even with large selection sets being dragged, as other
         //  improvements were made since this performance fix was first
         //  implemented. If we re-enable, perhaps use a smaller threshold.
-        // if ( ( FastMath.abs( _dragDeltaX ) <= 4.0d )
-        //         && ( FastMath.abs( _dragDeltaY ) <= 4.0d ) ) {
+        // if ( ( StrictMath.abs( _dragDeltaX ) <= 4.0d )
+        //         && ( StrictMath.abs( _dragDeltaY ) <= 4.0d ) ) {
         //     return;
         // }
 

@@ -32,7 +32,6 @@ package com.mhschmieder.fxgraphics.geometry;
 
 import com.mhschmieder.fxgraphics.layers.Layer;
 import com.mhschmieder.fxgraphics.layers.LayerManagement;
-import org.apache.commons.math3.util.FastMath;
 
 import javafx.geometry.Point2D;
 import javafx.scene.shape.Line;
@@ -221,9 +220,9 @@ public class CartesianLine extends LinearObject {
         // NOTE: The JavaFX Point2D class offers the angle(otherPoint)
         //  method, but it uses acos() instead of atan() and thus isn't likely
         //  as safe or as fast as our home-grown solution (atan() is native).
-        final double angle = FastMath.atan2( ydiff, xdiff );
+        final double angle = StrictMath.atan2( ydiff, xdiff );
 
-        return FastMath.toDegrees( angle );
+        return StrictMath.toDegrees( angle );
     }
 
     @Override
@@ -322,11 +321,11 @@ public class CartesianLine extends LinearObject {
                                final double angleDegrees,
                                final double distance ) {
         // Convert Polar coordinates to Cartesian coordinates.
-        final double angleRadians = FastMath.toRadians( angleDegrees );
+        final double angleRadians = StrictMath.toRadians( angleDegrees );
         final double x1 = p1.getX();
         final double y1 = p1.getY();
-        final double x2 = x1 + ( distance * FastMath.cos( angleRadians ) );
-        final double y2 = y1 + ( distance * FastMath.sin( angleRadians ) );
+        final double x2 = x1 + ( distance * StrictMath.cos( angleRadians ) );
+        final double y2 = y1 + ( distance * StrictMath.sin( angleRadians ) );
 
         setLine( x1, y1, x2, y2 );
     }

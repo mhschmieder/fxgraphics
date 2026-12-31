@@ -32,7 +32,6 @@ package com.mhschmieder.fxgraphics.input;
 
 import com.mhschmieder.jcommons.util.ClientProperties;
 import com.mhschmieder.jcommons.util.SystemType;
-import org.apache.commons.math3.util.FastMath;
 
 import javafx.scene.Node;
 import javafx.scene.input.ScrollEvent;
@@ -125,7 +124,7 @@ public class GestureManager {
 
         // Try for slightly coarser resolution (pixels), to improve performance.
         scrollDeltaY = event.getDeltaY();
-        if ( FastMath.abs( scrollDeltaY ) < 3.0d ) {
+        if ( StrictMath.abs( scrollDeltaY ) < 3.0d ) {
             return;
         }
 
@@ -173,7 +172,7 @@ public class GestureManager {
                 = SystemType.MACOS.equals( clientProperties.systemType )
                   ? -event.getDeltaY()
                   : event.getDeltaY();
-        zoomFactor = FastMath.pow( zoomBasis, zoomExponent );
+        zoomFactor = StrictMath.pow( zoomBasis, zoomExponent );
 
         gestureHandler.zoom( zoomFactor, event.getSceneX(), event.getSceneY() );
     }

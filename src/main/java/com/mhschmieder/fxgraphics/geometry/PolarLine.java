@@ -32,7 +32,6 @@ package com.mhschmieder.fxgraphics.geometry;
 
 import com.mhschmieder.fxgraphics.layers.Layer;
 import com.mhschmieder.fxgraphics.layers.LayerManagement;
-import org.apache.commons.math3.util.FastMath;
 
 import javafx.geometry.Point2D;
 import javafx.scene.shape.Line;
@@ -336,19 +335,19 @@ public class PolarLine extends LinearObject {
     // Convert Polar coordinates to Cartesian coordinates.
     public final Point2D getEndPoint() {
         return new Point2D(
-                getInclinometerPositionX() + ( _endDistance * FastMath.cos(
-                        FastMath.toRadians( _endAngleDegrees ) ) ),
-                getInclinometerPositioneY() + ( _endDistance * FastMath.sin(
-                        FastMath.toRadians( _endAngleDegrees ) ) ) );
+                getInclinometerPositionX() + ( _endDistance * StrictMath.cos(
+                        StrictMath.toRadians( _endAngleDegrees ) ) ),
+                getInclinometerPositioneY() + ( _endDistance * StrictMath.sin(
+                        StrictMath.toRadians( _endAngleDegrees ) ) ) );
     }
 
     // Convert Polar coordinates to Cartesian coordinates.
     public final Point2D getStartPoint() {
         return new Point2D(
-                getInclinometerPositionX() + ( _startDistance * FastMath.cos(
-                        FastMath.toRadians( _startAngleDegrees ) ) ),
-                getInclinometerPositioneY() + ( _startDistance * FastMath.sin(
-                        FastMath.toRadians( _startAngleDegrees ) ) ) );
+                getInclinometerPositionX() + ( _startDistance * StrictMath.cos(
+                        StrictMath.toRadians( _startAngleDegrees ) ) ),
+                getInclinometerPositioneY() + ( _startDistance * StrictMath.sin(
+                        StrictMath.toRadians( _startAngleDegrees ) ) ) );
     }
 
     public final double getInclinometerPositioneY() {
@@ -377,17 +376,17 @@ public class PolarLine extends LinearObject {
         final double ydiff1 = y1 - referenceY;
 
         // Convert Cartesian coordinates to Polar coordinates.
-        _startAngleDegrees = FastMath.toDegrees( FastMath.atan2( ydiff1,
+        _startAngleDegrees = StrictMath.toDegrees( StrictMath.atan2( ydiff1,
                                                                  xdiff1 ) );
-        _startDistance = FastMath.hypot( xdiff1, ydiff1 );
+        _startDistance = StrictMath.hypot( xdiff1, ydiff1 );
 
         final double xdiff2 = x2 - referenceX;
         final double ydiff2 = y2 - referenceY;
 
         // Convert Cartesian coordinates to Polar coordinates.
-        _endAngleDegrees = FastMath.toDegrees( FastMath.atan2( ydiff2,
+        _endAngleDegrees = StrictMath.toDegrees( StrictMath.atan2( ydiff2,
                                                                xdiff2 ) );
-        _endDistance = FastMath.hypot( xdiff2, ydiff2 );
+        _endDistance = StrictMath.hypot( xdiff2, ydiff2 );
     }
 
     public final void setLine( final Point2D inclinometerPosition,

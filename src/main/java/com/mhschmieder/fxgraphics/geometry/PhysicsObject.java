@@ -40,8 +40,8 @@ import com.mhschmieder.jmath.geometry.euclidean.OrthogonalAxes;
 import com.mhschmieder.jmath.geometry.euclidean.VectorUtilities;
 import com.mhschmieder.jphysics.classical.MassComputable;
 import com.mhschmieder.jphysics.classical.MassProperties;
-import org.apache.commons.math3.geometry.euclidean.threed.Vector3D;
-import org.apache.commons.math3.geometry.euclidean.twod.Vector2D;
+import org.hipparchus.geometry.euclidean.threed.Vector3D;
+import org.hipparchus.geometry.euclidean.twod.Vector2D;
 
 import java.util.List;
 
