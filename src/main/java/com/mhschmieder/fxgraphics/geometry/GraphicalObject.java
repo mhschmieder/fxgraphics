@@ -36,6 +36,7 @@ import com.mhschmieder.fxgraphics.layers.LayerManagement;
 import com.mhschmieder.fxgraphics.paint.ColorConstants;
 import com.mhschmieder.fxgraphics.paint.ColorUtilities;
 import com.mhschmieder.fxgraphics.shape.ShapeGroup;
+import com.mhschmieder.jcommons.lang.LabeledObject;
 
 import java.util.Collection;
 import java.util.List;
@@ -67,8 +68,8 @@ import javafx.scene.transform.Transform;
  *  that is derived from GraphicalObjectCollection, and be sure to declare other
  *  downstream collections as of that type.
  */
-public abstract class GraphicalObject
-        implements Comparable< GraphicalObject >, LayerAssignable {
+public abstract class GraphicalObject implements LabeledObject,
+        Comparable< GraphicalObject >, LayerAssignable {
 
     // By default, Graphical Objects are not selected.
     protected static final boolean SELECTED_DEFAULT = false;
@@ -198,7 +199,8 @@ public abstract class GraphicalObject
         _layer = layer;
     }
 
-    public void deepCloneToCollection( final Collection< GraphicalObject > graphicalObjects ) {
+    public void deepCloneToCollection(
+            final Collection< GraphicalObject > graphicalObjects ) {
         // Deep-clone this object, using class inheritance.
         final GraphicalObject graphicalObjectClone = getDeepClonedObject();
         if ( graphicalObjectClone != null ) {
@@ -211,9 +213,8 @@ public abstract class GraphicalObject
             graphicalObjectClone.cacheMarkerNode( cachedMarkerNode );
 
             // NOTE: The "selected" status bit must be set separately, as that
-            //  would not normally carry over from a copy constructor since
-            //  it is
-            //  instance-specific and not a shared property.
+            //  would not normally carry over from a copy constructor since it
+            //  is instance-specific and not a shared property.
             graphicalObjectClone.setSelected( true );
 
             graphicalObjects.add( graphicalObjectClone );
@@ -365,9 +366,8 @@ public abstract class GraphicalObject
         // this one (that is, one that is within distance tolerance of it).
         double distance = 0.0d;
         for ( final GraphicalObject graphicalObject : filter ) {
-            distance
-                    =
-                    getReferencePoint2D().distance( graphicalObject.getReferencePoint2D() );
+            distance = getReferencePoint2D().distance(
+                    graphicalObject.getReferencePoint2D() );
             if ( distance < distanceTolerance ) {
                 return true;
             }
@@ -567,7 +567,7 @@ public abstract class GraphicalObject
      * Object.
      * <p>
      * NOTE: There is no default implementation; it must be provided by the
-     * concrete derived classes.
+     *  concrete derived classes.
      */
     public java.awt.Shape getVectorGraphicsAwt() {
         return null;
@@ -632,8 +632,8 @@ public abstract class GraphicalObject
     }
 
     public final boolean isFilterableByPoint( final Point2D filterPoint ) {
-        final boolean filterableByPoint = isFilterable( false ) && contains(
-                filterPoint );
+        final boolean filterableByPoint = isFilterable( false )
+                                          && contains( filterPoint );
         return filterableByPoint;
     }
 
@@ -653,13 +653,15 @@ public abstract class GraphicalObject
         return false;
     }
 
-    public final boolean isFilterableByPoint( final Point2D filterPoint,
-                                              final Bounds contextBounds,
-                                              final boolean allowTightFitContainment ) {
-        final boolean filterableByPoint = isFilterable( false ) && contains(
-                filterPoint,
-                contextBounds,
-                allowTightFitContainment );
+    public final boolean isFilterableByPoint(
+            final Point2D filterPoint,
+            final Bounds contextBounds,
+            final boolean allowTightFitContainment ) {
+        final boolean filterableByPoint
+                = isFilterable( false )
+                  && contains( filterPoint,
+                               contextBounds,
+                               allowTightFitContainment );
         return filterableByPoint;
     }
 
@@ -680,8 +682,9 @@ public abstract class GraphicalObject
         //  Shapes using a new method, to avoid getting false negatives.
         final double contextWidth = contextBounds.getWidth();
         final double contextHeight = contextBounds.getHeight();
-        final double contextLengthMinimum = StrictMath.min( contextWidth,
-                                                          contextHeight );
+        final double contextLengthMinimum
+                = StrictMath.min( contextWidth,
+                                  contextHeight );
 
         // NOTE: For tight fit, we use AWT as it is boundary path based vs.
         //  enclosing bounding box based, so doesn't get false hits.
