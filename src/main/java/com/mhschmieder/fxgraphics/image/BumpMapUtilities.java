@@ -30,7 +30,7 @@
  */
 package com.mhschmieder.fxgraphics.image;
 
-import com.mhschmieder.jmath.geometry.euclidean.LightSourceDirection;
+import com.mhschmieder.jgraphics.render.LightSourceDirection;
 
 import javafx.scene.SnapshotParameters;
 import javafx.scene.effect.ImageInput;
