@@ -161,10 +161,12 @@ public abstract class GraphicalObject
         final double thisLocationY = getLocationY();
         final double otherLocationX = other.getLocationX();
         final double otherLocationY = other.getLocationY();
-        final boolean locationXIdentical = 0.0001 >= StrictMath.abs(
-                otherLocationX - thisLocationX );
-        final boolean locationYIdentical = 0.0001 >= StrictMath.abs(
-                otherLocationY - thisLocationY );
+        final boolean locationXIdentical
+                = StrictMath.abs( otherLocationX - thisLocationX )
+                  <= 0.000_1;
+        final boolean locationYIdentical
+                = StrictMath.abs( otherLocationY - thisLocationY )
+                  <= 0.000_1;
         if ( !locationXIdentical || !locationYIdentical ) {
             return false;
         }
