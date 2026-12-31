@@ -43,7 +43,6 @@ module fxgraphics {
     exports com.mhschmieder.fxgraphics.render;
     exports com.mhschmieder.fxgraphics.shape;
     exports com.mhschmieder.fxgraphics.svg;
-    requires commons.math3;
     requires java.desktop;
     requires javafx.base;
     requires javafx.graphics;
