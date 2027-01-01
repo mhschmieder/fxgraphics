@@ -33,7 +33,6 @@ package com.mhschmieder.fxgraphics.geometry;
 import com.mhschmieder.fxgraphics.layers.Layer;
 import com.mhschmieder.fxgraphics.shape.ShapeGroup;
 import com.mhschmieder.fxgraphics.shape.ShapeUtilities;
-import com.mhschmieder.jcommons.lang.LabeledObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,8 +60,7 @@ import javafx.scene.shape.StrokeType;
  * are critical, so the coordinates are expressed using immutable JavaFX Point2D
  * and Point3D instances.
  */
-public abstract class LinearObject extends GraphicalObject
-        implements LabeledObject {
+public abstract class LinearObject extends GraphicalObject {
 
     public static final String LINEAR_OBJECT_LABEL_DEFAULT = "Linear Object";
     public static final boolean USE_AS_PROJECTOR_DEFAULT = false;
