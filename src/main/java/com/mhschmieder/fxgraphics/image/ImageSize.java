@@ -32,7 +32,8 @@ package com.mhschmieder.fxgraphics.image;
 
 import java.text.NumberFormat;
 import java.text.ParseException;
-import java.util.Locale;
+import java.util.Arrays;
+import java.util.regex.Pattern;
 
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -47,7 +48,7 @@ public class ImageSize {
     public static final double PIXEL_DIMENSIONS_HEIGHT_DEFAULT = 900;
 
     public static final double PIXEL_DIMENSIONS_MINIMUM = 64;
-    public static final double PIXEL_DIMENSIONS_MAXIMUM = 10000;
+    public static final double PIXEL_DIMENSIONS_MAXIMUM = 10_000;
 
     public static final double[] PIXEL_WIDTH_PRESETS = new double[] {
             800, 1024, 1280, 1440
@@ -58,14 +59,18 @@ public class ImageSize {
     };
 
     // Declare an abbreviated string representation of pixel units.
-    @SuppressWarnings( "nls" )
     public static final String PIXEL_UNITS_ABBREVIATED = " px";
 
-    // As pixels are now floating-point, make sure to use User Locale.
+    // As pixels are now floating-point, make sure to use User Format Locale.
     protected static final NumberFormat DOUBLE_FORMATTER
-            = NumberFormat.getNumberInstance( Locale.getDefault() );
+            = NumberFormat.getNumberInstance();
+
+    private static final Pattern PIXEL_UNIT_PATTERN = Pattern.compile(
+            PIXEL_UNITS_ABBREVIATED );
+
     // Cached observable copy of most recent auto-size setting.
     private final BooleanProperty autoSize;
+
     // Declare an observable dimension that forms our Pixel Dimensions.
     private Dimension2D pixelDimensions;
 
@@ -163,9 +168,8 @@ public class ImageSize {
     // TODO: Use Apache Commons I/O library to strip the units instead?
     public static final double getPixelDimensionAsDouble( final String pixelDimensionString ) {
         try {
-            final Number pixelDimension = DOUBLE_FORMATTER.parse(
-                    pixelDimensionString.replaceAll( PIXEL_UNITS_ABBREVIATED,
-                                                     "" ) ); //$NON-NLS-1$
+            final Number pixelDimension = DOUBLE_FORMATTER.parse( PIXEL_UNIT_PATTERN.matcher(
+                    pixelDimensionString ).replaceAll( "" ) ); //$NON-NLS-1$
             return pixelDimension.doubleValue();
         }
         catch ( final ParseException pe ) {
@@ -196,15 +200,12 @@ public class ImageSize {
         return pixelHeightPresetsStrings;
     }
 
-    public static final String[] getPixelDimensionsAsStrings( final double[] pPixelDimensions ) {
+    public static final String[] getPixelDimensionsAsStrings(
+            final double[] pPixelDimensions ) {
         final int numberOfPixelDimensions = pPixelDimensions.length;
-        final String[] pixelDimensionsStrings
-                = new String[ numberOfPixelDimensions ];
-        for ( int i = 0; i < numberOfPixelDimensions; i++ ) {
-            pixelDimensionsStrings[ i ] = getPixelDimensionAsString(
-                    pPixelDimensions[ i ] );
-        }
-        return pixelDimensionsStrings;
+        return Arrays.stream( pPixelDimensions )
+                        .mapToObj( ImageSize::getPixelDimensionAsString )
+                        .toArray( String[]::new );
     }
 
     public static final String getPixelWidthDefaultAsString() {

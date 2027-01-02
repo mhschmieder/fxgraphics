@@ -32,6 +32,8 @@ package com.mhschmieder.fxgraphics.input;
 
 import com.mhschmieder.jcommons.util.ClientProperties;
 import com.mhschmieder.jcommons.util.SystemType;
+import com.mhschmieder.jgraphics.input.MouseToolMode;
+import com.mhschmieder.jgraphics.input.ScrollingSensitivity;
 
 import javafx.scene.Node;
 import javafx.scene.input.ScrollEvent;
@@ -44,14 +46,12 @@ import javafx.scene.input.ZoomEvent;
 public class GestureManager {
 
     protected static final double DEFAULT_SCROLL_DELTA = 1.3d;
+
     /**
      * The class that will register and handle the gesture events.
      */
     public final GestureHandler gestureHandler;
-    /**
-     * Cache the Client Properties (System Type, Locale, etc.).
-     */
-    public ClientProperties clientProperties;
+
     /**
      * Keep track of the current Scrolling Sensitivity for the Mouse
      */
@@ -59,21 +59,16 @@ public class GestureManager {
             scrollingSensitivity;
     protected double scrollDeltaY;
     protected double scrollScale;
+
     /**
      * Flag for determining whether to support gestures.
      */
     private boolean gesturesEnabled;
 
-    public GestureManager( final GestureHandler pGestureHandler,
-                           final ClientProperties pClientProperties ) {
+    public GestureManager( final GestureHandler pGestureHandler ) {
         gestureHandler = pGestureHandler;
-        clientProperties = pClientProperties;
-
         gesturesEnabled = false;
-        scrollingSensitivity
-                =
-                com.mhschmieder.jgraphics.input.ScrollingSensitivity.defaultValue();
-
+        scrollingSensitivity = ScrollingSensitivity.defaultValue();
         scrollDeltaY = 0.0d;
         scrollScale = 1.0d;
 
@@ -96,7 +91,7 @@ public class GestureManager {
     // NOTE: This is a more traditional scroll wheel handler, but it can also
     //  cover gestures on a touch screen.
     public void scrollZoom( final ScrollEvent event,
-                            final com.mhschmieder.jgraphics.input.MouseToolMode mouseMode ) {
+                            final MouseToolMode mouseMode ) {
         // Ignore inertia events that happen past scrolling's end.
         if ( event.isInertia() ) {
             return;
@@ -109,16 +104,14 @@ public class GestureManager {
 
         // If Scrolling Sensitivity is off, then we are supposed to ignore
         // traditional mouse scroll wheel events.
-        if ( com.mhschmieder.jgraphics.input.ScrollingSensitivity.OFF.equals(
-                scrollingSensitivity ) ) {
+        if ( scrollingSensitivity == ScrollingSensitivity.OFF ) {
             return;
         }
 
         // Transitory Cut, Copy, Paste, should ignore Zoom due to side effects.
         //if ( MouseToolMode.COPY.equals( mouseMode )
         //        || MouseToolMode.PASTE.equals( mouseMode ) ) {
-        if ( com.mhschmieder.jgraphics.input.MouseToolMode.COPY.equals(
-                mouseMode ) ) {
+        if ( mouseMode == MouseToolMode.COPY ) {
             return;
         }
 
@@ -130,14 +123,14 @@ public class GestureManager {
 
         // TODO: Finish this new algorithm, and make use of the User Preference
         //  for Scrolling Sensitivity.
-        final double scrollDeltaY = DEFAULT_SCROLL_DELTA;
+        final double newScrollDeltaY = DEFAULT_SCROLL_DELTA;
         final double oldScrollScale = scrollScale;
         double newScrollScale = oldScrollScale;
-        if ( scrollDeltaY < 0.0d ) {
-            newScrollScale /= scrollDeltaY;
+        if ( newScrollDeltaY < 0.0d ) {
+            newScrollScale /= newScrollDeltaY;
         }
         else {
-            newScrollScale *= scrollDeltaY;
+            newScrollScale *= newScrollDeltaY;
         }
         double zoomFactor = newScrollScale - oldScrollScale;
         scrollScale = zoomFactor;
@@ -145,13 +138,13 @@ public class GestureManager {
         // TODO: Delete this modified old one-line algorithm after finishing
         //  the new algorithm above.
         double zoomBasis
-                = SystemType.MACOS.equals( clientProperties.systemType )
-                  ? 1.0002d
-                  : 1.0003d;
-        final double zoomDifferential = SystemType.MACOS.equals(
-                clientProperties.systemType )
-                                        ? 0.00015d
-                                        : 0.0002d;
+                = ( ClientProperties.getSystemType() == SystemType.MACOS )
+                  ? 1.000_2d
+                  : 1.000_3d;
+        final double zoomDifferential
+                = ( ClientProperties.getSystemType() == SystemType.MACOS )
+                  ? 0.000_15d
+                  : 0.000_2d;
         switch ( scrollingSensitivity ) {
             case COARSE:
                 zoomBasis += zoomDifferential;
@@ -169,7 +162,7 @@ public class GestureManager {
 
         // NOTE: The scroll direction convention on macOS tends to be inverted.
         final double zoomExponent
-                = SystemType.MACOS.equals( clientProperties.systemType )
+                = ( ClientProperties.getSystemType() == SystemType.MACOS )
                   ? -event.getDeltaY()
                   : event.getDeltaY();
         zoomFactor = StrictMath.pow( zoomBasis, zoomExponent );
@@ -195,27 +188,25 @@ public class GestureManager {
 
         // If Scrolling Sensitivity is off, then we are supposed to ignore
         // new zoom gestures (whether from a mouse or a trackpad).
-        if ( com.mhschmieder.jgraphics.input.ScrollingSensitivity.OFF.equals(
-                scrollingSensitivity ) ) {
+        if ( scrollingSensitivity == ScrollingSensitivity.OFF ) {
             return;
         }
 
         // Transitory Cut, Copy, Paste, should ignore Zoom due to side effects.
         //if ( MouseToolMode.COPY.equals( mouseMode )
         //        || MouseToolMode.PASTE.equals( mouseMode ) ) {
-        if ( com.mhschmieder.jgraphics.input.MouseToolMode.COPY.equals(
-                mouseMode ) ) {
+        if ( mouseMode == MouseToolMode.COPY ) {
             return;
         }
 
         // Adjust the Zoom Factor based on User Preferences.
         // NOTE: The scroll direction convention on macOS tends to be inverted.
         double zoomFactor
-                = SystemType.MACOS.equals( clientProperties.systemType )
+                = ( ClientProperties.getSystemType() == SystemType.MACOS )
                   ? event.getZoomFactor()
                   : -event.getZoomFactor();
         final double zoomMultiplier
-                = SystemType.MACOS.equals( clientProperties.systemType )
+                = ( ClientProperties.getSystemType() == SystemType.MACOS )
                   ? 3.0d
                   : 4.0d;
         switch ( scrollingSensitivity ) {
